@@ -7,13 +7,18 @@ import com.codepred.booking.service.BookingConflictException;
 import com.codepred.booking.service.BookingNotFoundException;
 import com.codepred.booking.service.InvalidBookingException;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -58,6 +63,26 @@ public class GlobalExceptionHandler {
 	public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
 		return problem(HttpStatus.BAD_REQUEST, INVALID_INPUT_TITLE,
 				"Nieprawidłowa wartość parametru '" + ex.getName() + "'");
+	}
+
+	@ExceptionHandler
+	public ProblemDetail handleUnknownPath(NoResourceFoundException ex, HttpServletRequest request) {
+		return problem(HttpStatus.NOT_FOUND, "Nie znaleziono", "Nie ma takiego adresu: " + request.getRequestURI());
+	}
+
+	// The exception headers carry "Allow" (405) and "Accept" (415), so they are passed on.
+	@ExceptionHandler
+	public ResponseEntity<ProblemDetail> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+		ProblemDetail problem = problem(HttpStatus.METHOD_NOT_ALLOWED, "Metoda niedozwolona",
+				"Metoda " + ex.getMethod() + " nie jest obsługiwana dla tego adresu");
+		return ResponseEntity.status(problem.getStatus()).headers(ex.getHeaders()).body(problem);
+	}
+
+	@ExceptionHandler
+	public ResponseEntity<ProblemDetail> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+		ProblemDetail problem = problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Nieobsługiwany typ treści",
+				"Wymagany typ treści to application/json");
+		return ResponseEntity.status(problem.getStatus()).headers(ex.getHeaders()).body(problem);
 	}
 
 	private static ProblemDetail problem(HttpStatus status, String title, String detail) {
