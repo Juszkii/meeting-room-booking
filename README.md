@@ -49,6 +49,20 @@ Przykład żądania:
 }
 ```
 
+Odpowiedź (201):
+
+```json
+{
+  "id": 1,
+  "roomName": "Sala A",
+  "firstName": "Anna",
+  "lastName": "Kowalska",
+  "startTime": "2027-01-15T10:00:00",
+  "endTime": "2027-01-15T11:00:00",
+  "status": "ACTIVE"
+}
+```
+
 ## Błędy
 
 Wszystkie błędy zwracane są w formacie RFC 7807 (`application/problem+json`):
