@@ -24,7 +24,7 @@ public class BookingService {
 	public Booking create(String roomName, String firstName, String lastName, LocalDateTime startTime,
 			LocalDateTime endTime) {
 		if (!endTime.isAfter(startTime)) {
-			throw new InvalidBookingException("Booking end time must be after start time");
+			throw new InvalidBookingException("Data zakończenia musi być późniejsza niż data rozpoczęcia");
 		}
 		// The repository method takes the end of the new interval before its start.
 		if (bookingRepository.existsByRoomNameAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(roomName,

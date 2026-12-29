@@ -3,7 +3,7 @@ package com.codepred.booking.service;
 public class BookingNotFoundException extends RuntimeException {
 
 	public BookingNotFoundException(Long id) {
-		super("Booking with id " + id + " not found");
+		super("Nie znaleziono rezerwacji o ID " + id);
 	}
 
 }

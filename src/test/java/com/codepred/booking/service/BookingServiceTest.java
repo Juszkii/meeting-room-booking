@@ -55,7 +55,7 @@ class BookingServiceTest {
 	@CsvSource({ "10:00", "09:00" })
 	void createRejectsEndTimeNotAfterStartTime(String end) {
 		assertThatThrownBy(() -> book(ROOM_A, "10:00", end)).isInstanceOf(InvalidBookingException.class)
-			.hasMessageContaining("end time");
+			.hasMessageContaining("Data zakończenia");
 		assertThat(repository.count()).isZero();
 	}
 
