@@ -1,0 +1,99 @@
+# Przykładowe żądania do API rezerwacji sal.
+# Uruchamiaj je po kolei na świeżo uruchomionej aplikacji:
+# pierwsza utworzona rezerwacja dostaje ID 1, a kolejne żądania odwołują się do tego ID.
+
+### 1. Utworzenie rezerwacji (201)
+POST http://localhost:8080/api/bookings
+Content-Type: application/json
+
+{
+  "roomName": "Sala A",
+  "firstName": "Anna",
+  "lastName": "Kowalska",
+  "startTime": "2027-01-15T10:00:00",
+  "endTime": "2027-01-15T11:00:00"
+}
+
+### 2. Konflikt: nakładanie się w tej samej sali (409)
+POST http://localhost:8080/api/bookings
+Content-Type: application/json
+
+{
+  "roomName": "Sala A",
+  "firstName": "Jan",
+  "lastName": "Nowak",
+  "startTime": "2027-01-15T10:30:00",
+  "endTime": "2027-01-15T12:00:00"
+}
+
+### 3. Ta sama godzina, inna sala (201)
+POST http://localhost:8080/api/bookings
+Content-Type: application/json
+
+{
+  "roomName": "Sala B",
+  "firstName": "Jan",
+  "lastName": "Nowak",
+  "startTime": "2027-01-15T10:00:00",
+  "endTime": "2027-01-15T11:00:00"
+}
+
+### 4. Koniec przed początkiem (400)
+POST http://localhost:8080/api/bookings
+Content-Type: application/json
+
+{
+  "roomName": "Sala A",
+  "firstName": "Anna",
+  "lastName": "Kowalska",
+  "startTime": "2027-01-15T12:00:00",
+  "endTime": "2027-01-15T11:00:00"
+}
+
+### 5. Puste pola i brak daty (400, pole errors)
+POST http://localhost:8080/api/bookings
+Content-Type: application/json
+
+{
+  "roomName": "",
+  "firstName": "",
+  "lastName": "Kowalska",
+  "startTime": null,
+  "endTime": "2027-01-15T11:00:00"
+}
+
+### 6. Lista wszystkich rezerwacji (200)
+GET http://localhost:8080/api/bookings
+
+### 7. Lista rezerwacji jednej sali (200)
+GET http://localhost:8080/api/bookings?roomName=Sala A
+
+### 8. Pobranie rezerwacji po ID (200)
+GET http://localhost:8080/api/bookings/1
+
+### 9. Nieistniejące ID (404)
+GET http://localhost:8080/api/bookings/999999
+
+### 10. Nieprawidłowe ID w adresie (400)
+GET http://localhost:8080/api/bookings/abc
+
+### 11. Anulowanie rezerwacji (200, status CANCELLED)
+POST http://localhost:8080/api/bookings/1/cancel
+
+### 12. Po anulowaniu termin jest znowu wolny (201)
+POST http://localhost:8080/api/bookings
+Content-Type: application/json
+
+{
+  "roomName": "Sala A",
+  "firstName": "Jan",
+  "lastName": "Nowak",
+  "startTime": "2027-01-15T10:00:00",
+  "endTime": "2027-01-15T11:00:00"
+}
+
+### 13. Nieobsługiwana metoda dla adresu (405)
+DELETE http://localhost:8080/api/bookings/1
+
+### 14. Nieistniejący adres (404)
+GET http://localhost:8080/api/nie-ma-takiego
